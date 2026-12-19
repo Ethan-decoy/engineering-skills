@@ -1,0 +1,9 @@
+/local_artifacts/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini

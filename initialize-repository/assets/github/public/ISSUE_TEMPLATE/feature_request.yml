@@ -1,0 +1,26 @@
+name: Feature request / 功能建议
+description: Suggest a new feature or an improvement. / 提出新功能或对现有功能的改进建议。
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Chinese. / 可用中文或英文填写。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use case / 使用场景与需求
+      description: What are you trying to do, and what gets in the way? / 你想完成什么？目前遇到了什么困难？
+    validations:
+      required: true
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome / 期望的效果
+      description: How would you like this to work? An example can help. / 改进后，你希望怎样完成这件事？可以举个例子。
+
+  - type: textarea
+    id: ideas
+    attributes:
+      label: Additional information / 补充信息
+      description: Share any workarounds or ideas you have tried or considered. / 如果已有替代做法或解决思路，欢迎分享。
