@@ -9,7 +9,7 @@ from string import Template
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 AGENTS_GUIDE = "docs/research/AGENTS编写指南.md"
 README_GUIDE = "docs/research/README编写指南.md"
-LOCAL_EXCLUDES = ("AGENTS.md", "AGENTS.override.md", "/docs/")
+LOCAL_EXCLUDES = ("AGENTS.override.md",)
 GITHUB_TEMPLATES = (
     "ISSUE_TEMPLATE/bug_report.yml",
     "ISSUE_TEMPLATE/feature_request.yml",
@@ -46,11 +46,12 @@ def check_target(root):
 
 def render_files(public, *, collaborative=False, github=False):
     template = (ASSETS / "AGENTS.md.tmpl").read_text(encoding="utf-8")
-    message_rule = (
-        "提交信息统一使用英文，提交类型使用小写。"
-        if public
-        else "提交类型使用小写英文，作用域使用英文。提交描述和正文使用中文。"
-    )
+    if public:
+        repository_rule = "本项目采用双仓库。私有开发库在项目名后加 `-dev`，发布库与项目同名。"
+        message_rule = "开发库和发布库的提交信息统一使用英文，提交类型使用小写。"
+    else:
+        repository_rule = "本项目长期私有，使用与项目同名的单仓库。"
+        message_rule = "提交类型使用小写英文，作用域使用英文。提交描述和正文使用中文。"
     files = {
         ".gitignore": (ASSETS / "gitignore").read_text(encoding="utf-8"),
         ".gitattributes": (ASSETS / "gitattributes").read_text(encoding="utf-8"),
@@ -71,7 +72,9 @@ def render_files(public, *, collaborative=False, github=False):
             for path in GITHUB_TEMPLATES:
                 files[f".github/{path}"] = (source / path).read_text(encoding="utf-8")
 
-    files["AGENTS.md"] = Template(template).substitute(message_rule=message_rule, readme_rule=readme_rule)
+    files["AGENTS.md"] = Template(template).substitute(
+        repository_rule=repository_rule, message_rule=message_rule, readme_rule=readme_rule
+    )
     files[AGENTS_GUIDE] = (ASSETS / AGENTS_GUIDE).read_text(encoding="utf-8")
     return files
 
@@ -79,12 +82,7 @@ def render_files(public, *, collaborative=False, github=False):
 def initialize(root, public, dry_run, *, collaborative=False, github=False):
     check_target(root)
     files = render_files(public, collaborative=collaborative, github=github)
-    if public:
-        tracked = [".gitignore", ".gitattributes", "README.md", "README.zh-CN.md"]
-        if github:
-            tracked.extend(f".github/{path}" for path in GITHUB_TEMPLATES)
-    else:
-        tracked = list(files)
+    tracked = list(files)
     message = "chore: initialize repository" if public else "chore: 初始化仓库"
 
     if dry_run:
@@ -132,7 +130,7 @@ def main():
     parser.add_argument("directory", type=Path, help="已创建的空项目目录")
     parser.add_argument(
         "--profile", required=True, choices=("private", "public", "planned-public"),
-        help="private 用于长期私有项目，public 和 planned-public 共用公开配置",
+        help="private 用于长期私有的单仓库项目，planned-public 和 public 共用双仓库配置",
     )
     parser.add_argument(
         "--collaborative", action="store_true",
